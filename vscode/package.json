@@ -2,6 +2,15 @@
   "name": "tt-board",
   "displayName": "tt — Markdown Task Board",
   "description": "Kanban board for markdown tasks with YAML front-matter and stories as folders",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/demansh/task-tracker.git",
+    "directory": "vscode"
+  },
+  "homepage": "https://github.com/demansh/task-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/demansh/task-tracker/issues"
+  },
   "version": "0.1.0",
   "publisher": "local",
   "license": "UNLICENSED",
@@ -242,7 +251,7 @@
     "build": "node esbuild.mjs",
     "watch": "node esbuild.mjs --watch",
     "typecheck": "../node_modules/.bin/tsc -p tsconfig.json",
-    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license --out tt-board.vsix",
+    "package": "npm run build && vsce package --no-dependencies --skip-license --out tt-board.vsix",
     "install-extension": "npm run package && code --install-extension tt-board.vsix --force"
   },
   "devDependencies": {

@@ -2,6 +2,14 @@
   "name": "tt-tracker",
   "version": "0.1.0",
   "description": "File-based task tracker: markdown tasks with YAML front-matter, stories as folders",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/demansh/task-tracker.git"
+  },
+  "homepage": "https://github.com/demansh/task-tracker#readme",
+  "bugs": {
+    "url": "https://github.com/demansh/task-tracker/issues"
+  },
   "type": "module",
   "bin": {
     "tt": "dist/cli/main.js"

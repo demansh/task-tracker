@@ -47,7 +47,7 @@ your-project/
 Clone and link (recommended if you also want the VS Code extension):
 
 ```sh
-git clone https://github.com/<owner>/<repo>.git tt
+git clone https://github.com/demansh/task-tracker.git tt
 cd tt
 npm install          # also builds dist/ via the prepare script
 npm link             # puts `tt` on your PATH
@@ -57,7 +57,7 @@ tt --help
 Or install straight from GitHub without keeping a clone:
 
 ```sh
-npm install -g github:<owner>/<repo>
+npm install -g github:demansh/task-tracker
 ```
 
 To uninstall: `npm unlink -g tt-tracker` (or `npm uninstall -g tt-tracker`).
