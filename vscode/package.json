@@ -1,0 +1,253 @@
+{
+  "name": "tt-board",
+  "displayName": "tt — Markdown Task Board",
+  "description": "Kanban board for markdown tasks with YAML front-matter and stories as folders",
+  "version": "0.1.0",
+  "publisher": "local",
+  "license": "UNLICENSED",
+  "private": true,
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "workspaceContains:**/.tracker.yml"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "tt.openBoard",
+        "title": "Open Board",
+        "category": "tt",
+        "icon": "$(project)"
+      },
+      {
+        "command": "tt.newTask",
+        "title": "New Task",
+        "category": "tt",
+        "icon": "$(add)"
+      },
+      {
+        "command": "tt.newStory",
+        "title": "New Story",
+        "category": "tt",
+        "icon": "$(new-folder)"
+      },
+      {
+        "command": "tt.moveTask",
+        "title": "Change Status…",
+        "category": "tt"
+      },
+      {
+        "command": "tt.assignTask",
+        "title": "Move to Story…",
+        "category": "tt"
+      },
+      {
+        "command": "tt.editTags",
+        "title": "Edit Tags…",
+        "category": "tt"
+      },
+      {
+        "command": "tt.archive",
+        "title": "Archive",
+        "category": "tt",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "tt.unarchive",
+        "title": "Restore from Archive",
+        "category": "tt",
+        "icon": "$(discard)"
+      },
+      {
+        "command": "tt.archiveDone",
+        "title": "Archive All Done",
+        "category": "tt",
+        "icon": "$(archive)"
+      },
+      {
+        "command": "tt.openItem",
+        "title": "Open",
+        "category": "tt"
+      },
+      {
+        "command": "tt.refresh",
+        "title": "Refresh",
+        "category": "tt",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "tt.init",
+        "title": "Initialize Tracker",
+        "category": "tt"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tt",
+          "title": "tt Tasks",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "tt": [
+        {
+          "id": "tt.stories",
+          "name": "Stories"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "tt.stories",
+        "contents": "No .tracker.yml found in this workspace.\n[Initialize Tracker](command:tt.init)",
+        "when": "!tt.hasTracker"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "tt.openBoard",
+          "when": "view == tt.stories && tt.hasTracker",
+          "group": "navigation@1"
+        },
+        {
+          "command": "tt.newTask",
+          "when": "view == tt.stories && tt.hasTracker",
+          "group": "navigation@2"
+        },
+        {
+          "command": "tt.newStory",
+          "when": "view == tt.stories && tt.hasTracker",
+          "group": "navigation@3"
+        },
+        {
+          "command": "tt.archiveDone",
+          "when": "view == tt.stories && tt.hasTracker",
+          "group": "navigation@4"
+        },
+        {
+          "command": "tt.refresh",
+          "when": "view == tt.stories && tt.hasTracker",
+          "group": "navigation@5"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "tt.newTask",
+          "when": "view == tt.stories && viewItem == story",
+          "group": "inline"
+        },
+        {
+          "command": "tt.newTask",
+          "when": "view == tt.stories && viewItem == story",
+          "group": "1_create"
+        },
+        {
+          "command": "tt.moveTask",
+          "when": "view == tt.stories && viewItem =~ /^(task|task-loose|story)$/",
+          "group": "2_edit@1"
+        },
+        {
+          "command": "tt.assignTask",
+          "when": "view == tt.stories && viewItem =~ /^(task|task-loose)$/",
+          "group": "2_edit@2"
+        },
+        {
+          "command": "tt.editTags",
+          "when": "view == tt.stories && viewItem =~ /^(task|task-loose|story)$/",
+          "group": "2_edit@3"
+        },
+        {
+          "command": "tt.archive",
+          "when": "view == tt.stories && viewItem =~ /^(story|task-loose)$/",
+          "group": "3_archive"
+        },
+        {
+          "command": "tt.unarchive",
+          "when": "view == tt.stories && viewItem =~ /^(archived-story|archived-task)$/",
+          "group": "3_archive"
+        },
+        {
+          "command": "tt.unarchive",
+          "when": "view == tt.stories && viewItem =~ /^(archived-story|archived-task)$/",
+          "group": "inline"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tt.openItem",
+          "when": "false"
+        },
+        {
+          "command": "tt.openBoard",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.newTask",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.newStory",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.moveTask",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.assignTask",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.refresh",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.editTags",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.archive",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.unarchive",
+          "when": "tt.hasTracker"
+        },
+        {
+          "command": "tt.archiveDone",
+          "when": "tt.hasTracker"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "tt",
+      "properties": {
+        "tt.trackerPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to the tracker folder (containing .tracker.yml), relative to the first workspace folder. Empty = auto-detect."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "../node_modules/.bin/tsc -p tsconfig.json",
+    "package": "npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license --out tt-board.vsix",
+    "install-extension": "npm run package && code --install-extension tt-board.vsix --force"
+  },
+  "devDependencies": {
+    "@types/vscode": "~1.95.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2"
+  }
+}

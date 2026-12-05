@@ -1,0 +1,31 @@
+{
+  "name": "tt-tracker",
+  "version": "0.1.0",
+  "description": "File-based task tracker: markdown tasks with YAML front-matter, stories as folders",
+  "type": "module",
+  "bin": {
+    "tt": "dist/cli/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "dev": "node src/cli/main.ts"
+  },
+  "dependencies": {
+    "commander": "^15.1.0",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

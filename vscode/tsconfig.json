@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"],
+    "types": ["node", "vscode"],
+    "rootDir": "..",
+    "noEmit": true
+  },
+  "include": ["src", "test"]
+}
