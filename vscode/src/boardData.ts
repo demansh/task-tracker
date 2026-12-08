@@ -1,5 +1,5 @@
 import { basename, dirname } from "node:path";
-import { activeStories, activeTasks, findArchivable, type Workspace } from "../../src/core/index.ts";
+import { activeStories, activeTasks, type Workspace } from "../../src/core/index.ts";
 import type { BoardData } from "./webview/model.ts";
 
 const EXCERPT_LENGTH = 140;
@@ -30,7 +30,6 @@ export function toBoardData(workspace: Workspace): BoardData {
       excerpt: excerptOf(document.body),
     })),
     issueCount: workspace.issues.length,
-    archivableCount: findArchivable(workspace).length,
     archivedCount: [...workspace.stories, ...workspace.tasks].filter(
       (item) => item.isArchived && (item.kind === "story" || item.storyId === null),
     ).length,

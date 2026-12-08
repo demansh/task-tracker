@@ -50,6 +50,10 @@ button.icon {
   line-height: 20px;
 }
 
+button.refresh {
+  font-size: 1.3em;
+}
+
 button.link {
   padding: 0;
   color: inherit;
@@ -147,10 +151,6 @@ button:focus-visible,
   font-size: 0.85em;
 }
 
-.column-header .add {
-  margin-left: auto;
-}
-
 .count {
   color: var(--vscode-descriptionForeground);
   font-weight: normal;
@@ -177,9 +177,25 @@ button:focus-visible,
   margin-left: 4px;
 }
 
+.lane-header .add,
 .lane-header .archive {
   padding: 0 8px;
   line-height: 20px;
+}
+
+.lane-header .archive {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 
 [hidden] {

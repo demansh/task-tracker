@@ -88,9 +88,6 @@ export class BoardPanel implements vscode.Disposable {
       case "archive":
         await this.commands.archive(message.id);
         return;
-      case "archiveDone":
-        await this.commands.archiveAllDone();
-        return;
     }
   }
 

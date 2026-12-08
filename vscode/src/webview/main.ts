@@ -47,6 +47,19 @@ function h<K extends keyof HTMLElementTagNameMap>(
   return element;
 }
 
+const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+function archiveIcon(): SVGSVGElement {
+  const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+  icon.setAttribute("viewBox", "0 0 16 16");
+  icon.setAttribute("aria-hidden", "true");
+  icon.classList.add("icon-svg");
+  const shape = document.createElementNS(SVG_NAMESPACE, "path");
+  shape.setAttribute("d", "M1.5 2.5h13v3h-13z M2.5 5.5v8h11v-8 M6 8.5h4");
+  icon.append(shape);
+  return icon;
+}
+
 function restoreFilter(): BoardViewFilter {
   const saved = vscodeApi.getState() as { filter?: Partial<BoardViewFilter> } | undefined;
   return { ...DEFAULT_FILTER, ...(saved?.filter ?? {}) };
@@ -64,16 +77,12 @@ class BoardView {
   private readonly clearButton = h("button", { class: "secondary", title: "Clear filters" }, "Clear");
   private readonly issuesBadge = h("span", { class: "issues", title: "Run `tt check` in a terminal for details" });
   private readonly summary = h("span", { class: "summary" });
-  private readonly archiveDoneButton = h(
-    "button",
-    { class: "secondary", title: "Move finished stories and done tasks without a story to tasks/archive" },
-    "Archive done",
-  );
+  private readonly newTaskButton = h("button", { title: "Create a task without a story" }, "+ Task");
   private readonly board = h("div", { class: "board" });
 
   mount(container: HTMLElement): void {
     const newStoryButton = h("button", { title: "Create a user story" }, "+ Story");
-    const refreshButton = h("button", { class: "secondary icon", title: "Reload from disk" }, "⟳");
+    const refreshButton = h("button", { class: "secondary icon refresh", title: "Reload from disk" }, "⟳");
     const toolbar = h(
       "header",
       { class: "toolbar" },
@@ -85,7 +94,7 @@ class BoardView {
       h("span", { class: "spacer" }),
       this.issuesBadge,
       this.summary,
-      this.archiveDoneButton,
+      this.newTaskButton,
       newStoryButton,
       refreshButton,
     );
@@ -98,8 +107,12 @@ class BoardView {
     this.clearButton.addEventListener("click", () =>
       this.updateFilter({ story: "all", tag: null, text: "" }),
     );
+    this.newTaskButton.addEventListener("click", () => {
+      if (this.data) {
+        vscodeApi.postMessage({ type: "create", status: this.data.columns[0] ?? "", storyId: null });
+      }
+    });
     newStoryButton.addEventListener("click", () => vscodeApi.postMessage({ type: "newStory" }));
-    this.archiveDoneButton.addEventListener("click", () => vscodeApi.postMessage({ type: "archiveDone" }));
     refreshButton.addEventListener("click", () => vscodeApi.postMessage({ type: "refresh" }));
     window.addEventListener("message", (event: MessageEvent<ExtensionMessage>) => this.receive(event.data));
     vscodeApi.postMessage({ type: "ready" });
@@ -148,7 +161,7 @@ class BoardView {
     this.board.style.setProperty("--columns", String(this.data.columns.length));
     this.board.replaceChildren(this.renderColumnHeaders(this.data, lanes), ...lanes.map((lane) => this.renderLane(this.data as BoardData, lane)));
     if (this.data.tasks.length === 0 && this.data.stories.length === 0) {
-      this.board.append(h("p", { class: "empty" }, "No tasks yet. Use + in a column or “+ Story” to start."));
+      this.board.append(h("p", { class: "empty" }, "No tasks yet. Use “+ Task” or “+ Story” to start."));
     }
   }
 
@@ -171,14 +184,13 @@ class BoardView {
       this.searchInput.value = this.filter.text;
     }
     this.groupCheckbox.checked = this.filter.groupByStory;
+    this.newTaskButton.hidden = this.filter.groupByStory;
     this.clearButton.disabled = !isFilterActive(this.filter);
 
     const doneColumn = data.columns.at(-1);
     const openCount = data.tasks.filter((task) => task.status !== doneColumn).length;
     const archivedNote = data.archivedCount > 0 ? ` · ${data.archivedCount} archived` : "";
     this.summary.textContent = `${data.trackerName} · ${openCount} open / ${data.tasks.length}${archivedNote}`;
-    this.archiveDoneButton.textContent = `Archive done (${data.archivableCount})`;
-    this.archiveDoneButton.hidden = data.archivableCount === 0;
     this.issuesBadge.textContent = data.issueCount > 0 ? `⚠ ${data.issueCount} problem(s)` : "";
     this.issuesBadge.hidden = data.issueCount === 0;
   }
@@ -186,12 +198,7 @@ class BoardView {
   private renderColumnHeaders(data: BoardData, lanes: BoardLane[]): HTMLElement {
     const headers = data.columns.map((column, index) => {
       const count = lanes.reduce((sum, lane) => sum + (lane.cells[index]?.length ?? 0), 0);
-      const addButton = h("button", { class: "add icon", title: `New task in “${column}”` }, "+");
-      addButton.addEventListener("click", () => {
-        const storyId = typeof this.filter.story === "number" ? this.filter.story : null;
-        vscodeApi.postMessage({ type: "create", status: column, storyId });
-      });
-      return h("div", { class: "column-header" }, h("span", { class: "column-name" }, column), h("span", { class: "count" }, String(count)), addButton);
+      return h("div", { class: "column-header" }, h("span", { class: "column-name" }, column), h("span", { class: "count" }, String(count)));
     });
     return h("div", { class: "row header-row" }, ...headers);
   }
@@ -215,11 +222,14 @@ class BoardView {
     const progress = lane.totalCount > 0 ? Math.round((lane.doneCount / lane.totalCount) * 100) : 0;
     const bar = h("span", { class: "progress", title: `${lane.doneCount}/${lane.totalCount} done` }, h("span", { class: "progress-fill" }));
     (bar.firstChild as HTMLElement).style.setProperty("width", `${progress}%`);
-    const addButton = h("button", { class: "add icon", title: "New task in this lane" }, "+");
+    const addButton = h("button", { class: "secondary add", title: "New task in this lane" }, "+ Task");
     addButton.addEventListener("click", () =>
       vscodeApi.postMessage({ type: "create", status: data.columns[0] ?? "", storyId: story?.id ?? null }),
     );
-    const archiveButton = story && isLaneArchivable(lane) ? h("button", { class: "secondary archive", title: "All tasks are done — move this story to tasks/archive" }, "Archive") : null;
+    const archiveButton =
+      story && isLaneArchivable(lane)
+        ? h("button", { class: "secondary archive", title: "All tasks are done — move this story to tasks/archive" }, archiveIcon(), "Archive")
+        : null;
     if (story && archiveButton) {
       archiveButton.addEventListener("click", () => vscodeApi.postMessage({ type: "archive", id: story.id }));
     }
@@ -228,12 +238,12 @@ class BoardView {
       { class: "lane-header" },
       story ? this.storyDot(story) : null,
       title,
+      addButton,
       story ? h("span", { class: "chip status" }, story.status) : null,
       ...(story?.tags ?? []).map((tag) => h("span", { class: "chip tag" }, `#${tag}`)),
       bar,
       h("span", { class: "count" }, `${lane.doneCount}/${lane.totalCount}`),
       archiveButton,
-      addButton,
     );
     return header;
   }

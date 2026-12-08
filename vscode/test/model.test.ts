@@ -36,7 +36,6 @@ const data: BoardData = {
     card(5, "doing", null, ["bug", "ui"]),
   ],
   issueCount: 0,
-  archivableCount: 0,
   archivedCount: 0,
 };
 
@@ -136,7 +135,7 @@ describe("isWebviewMessage", () => {
     [{ type: "move", id: 3, status: "done", storyId: null }, true],
     [{ type: "create", status: "todo", storyId: 2 }, true],
     [{ type: "archive", id: 1 }, true],
-    [{ type: "archiveDone" }, true],
+    [{ type: "archiveDone" }, false],
     [{ type: "archive" }, false],
     [{ type: "open", id: "3" }, false],
     [{ type: "open", id: 0 }, false],
@@ -208,7 +207,6 @@ describe("toBoardData", () => {
         { id: 3, title: "Finished", status: "done", tags: [], storyId: null, excerpt: "" },
       ],
       issueCount: 1,
-      archivableCount: 1,
       archivedCount: 1,
     });
   });

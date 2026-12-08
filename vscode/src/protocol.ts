@@ -6,7 +6,6 @@ export type WebviewMessage =
   | { type: "move"; id: number; status: string; storyId?: number | null }
   | { type: "create"; status: string; storyId: number | null }
   | { type: "archive"; id: number }
-  | { type: "archiveDone" }
   | { type: "newStory" }
   | { type: "refresh" };
 
@@ -21,7 +20,6 @@ export function isWebviewMessage(value: unknown): value is WebviewMessage {
   const isStoryRef = (candidate: unknown): boolean => candidate === null || isId(candidate);
   switch (message.type) {
     case "ready":
-    case "archiveDone":
     case "newStory":
     case "refresh":
       return true;

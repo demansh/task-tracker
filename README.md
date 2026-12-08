@@ -209,12 +209,13 @@ Finished work goes to `tasks/archive/`, so boards, lists and the file explorer s
 
 - **Board** (`tt: Open Board`): drag & drop cards between columns; with *Group by story* every story is a
   swimlane, and dropping a card into another lane moves it to that story. Filters by story, tag and text.
-  Click a card to open its file in a new tab (same editor group); `+` creates a task in that column or lane.
+  Click a card to open its file in a new tab (same editor group); `+ Task` creates a task in that lane
+  (or, with grouping off, in the toolbar — without a story).
 - **Stories tree** in the *tt Tasks* sidebar with progress per story; right-click for
   *New Task*, *Change Status…*, *Move to Story…*, *Edit Tags…*.
 - **Tags**: new files get an empty `tags: []` line; *Edit Tags…* picks existing tags or adds new ones.
-- **Archive**: *Archive* button on the header of a story whose tasks are all done, *Archive done (N)* in the
-  toolbar, *Archive* / *Restore from Archive* in the tree context menu, and an *Archive* group in the tree.
+- **Archive**: *Archive* button on the header of a story whose tasks are all done, *Archive All Done* in the
+  tree toolbar, *Archive* / *Restore from Archive* in the tree context menu, and an *Archive* group in the tree.
   Each archive action shows a notification with *Undo*.
 - **Status bar** shows open tasks and file problems.
 - Setting `tt.trackerPath` selects the tracker folder when a workspace has several (default: auto-detect).

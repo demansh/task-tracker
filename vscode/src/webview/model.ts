@@ -20,7 +20,6 @@ export interface BoardData {
   stories: BoardStory[];
   tasks: BoardCard[];
   issueCount: number;
-  archivableCount: number;
   archivedCount: number;
 }
 
