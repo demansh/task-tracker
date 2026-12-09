@@ -18,6 +18,7 @@ import {
   loadWorkspace,
   parseMarkdown,
   parseTagInput,
+  renameItem,
   setStatus,
   setTags,
 } from "../src/core/index.ts";
@@ -147,6 +148,68 @@ describe("updating items", () => {
     expect(storyIdAfterAssign).toBe(story.id);
     expect(afterUnassign.tasks[0]?.storyId).toBeNull();
     await expect(assignTask(afterUnassign, story.id, null)).rejects.toThrow(/only tasks/);
+  });
+
+  it("renames a task: title in front-matter and file name, keeping other fields and body", async () => {
+    // GIVEN
+    await writeItem("005-custom.md", "id: 5\ntitle: Custom\nstatus: todo\nestimate: 3", "\nKeep me\n");
+    const workspace = await loadWorkspace(root);
+
+    // WHEN
+    const renamed = await renameItem(workspace, 5, "  Better   name ");
+
+    // THEN
+    const document = parseMarkdown(await readFile(join(root, "005-better-name.md"), "utf8"));
+    expect(document.data).toEqual({ id: 5, title: "Better name", status: "todo", estimate: 3 });
+    expect(document.body).toBe("Keep me\n");
+    expect(renamed.path).toBe(join(root, "005-better-name.md"));
+    expect(await readdir(root)).not.toContain("005-custom.md");
+  });
+
+  it("renames a story folder and keeps its tasks inside", async () => {
+    // GIVEN
+    const workspace = await loadWorkspace(root);
+    const story = await createStory(workspace, { title: "Old story" });
+    await createTask(workspace, { title: "Child", storyId: story.id });
+
+    // WHEN
+    await renameItem(workspace, story.id, "New story");
+    const reloaded = await loadWorkspace(root);
+
+    // THEN
+    expect(reloaded.stories[0]?.title).toBe("New story");
+    expect(reloaded.stories[0]?.directory).toBe(join(root, "001-new-story"));
+    expect(reloaded.tasks[0]?.storyId).toBe(story.id);
+    expect(workspace.tasks[0]?.path).toBe(join(root, "001-new-story", "002-child.md"));
+    expect(reloaded.issues).toEqual([]);
+  });
+
+  it("renames an archived item in place inside the archive", async () => {
+    // GIVEN
+    const workspace = await loadWorkspace(root);
+    const task = await createTask(workspace, { title: "Old" });
+    await archiveItem(workspace, task.id);
+
+    // WHEN
+    await renameItem(workspace, task.id, "New");
+    const reloaded = await loadWorkspace(root);
+
+    // THEN
+    expect(reloaded.tasks[0]?.isArchived).toBe(true);
+    expect(reloaded.tasks[0]?.path).toBe(join(root, "archive", "001-new.md"));
+  });
+
+  it("refuses an empty title or a taken file name without changing anything", async () => {
+    // GIVEN
+    await writeItem("001-first.md", "id: 1\ntitle: First\nstatus: todo");
+    await writeItem("001-second.md", "id: 7\ntitle: Second\nstatus: todo");
+    const workspace = await loadWorkspace(root);
+
+    // WHEN / THEN
+    await expect(renameItem(workspace, 1, "   ")).rejects.toThrow(/must not be empty/);
+    await expect(renameItem(workspace, 1, "Second")).rejects.toThrow(/already exists/);
+    const document = parseMarkdown(await readFile(join(root, "001-first.md"), "utf8"));
+    expect(document.data.title).toBe("First");
   });
 });
 

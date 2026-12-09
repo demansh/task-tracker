@@ -87,6 +87,7 @@ tt story Login via OAuth -t auth         # story #1  → tasks/001-login-via-oau
 tt new Login form --story 1 -t ui        # task #2   → inside story #1
 tt new Fix footer padding                # task #3   → tasks/003-fix-footer-padding.md
 tt start 2                               # #2 → doing
+tt rename 2 Sign-in form                 # → tasks/001-login-via-oauth/002-sign-in-form.md
 tt ls                                    # list grouped by story
 tt board                                 # interactive board in the terminal
 tt open 2                                # write the description in your editor
@@ -146,6 +147,9 @@ columns:
 
 - File and folder names (`002-login-form.md`) are generated from id and title for readability only;
   the id in front-matter is the source of truth. Renaming files is safe.
+- `tt rename 2 Sign-in form` updates `title` and renames the file to `002-sign-in-form.md`
+  (a story's folder is renamed with its tasks inside). Archived items stay in `archive/`.
+  If the new name is already taken, nothing changes.
 - Changing status edits front-matter only — files never move between folders because of status.
 - Moving a task to another story (`tt assign`, or drag & drop between lanes in VS Code) moves the file.
 - Titles may use any language; slugs keep Unicode letters (`001-логин-через-oauth`).
@@ -161,6 +165,7 @@ Run `tt --help` or `tt <command> --help` for details.
 | `tt story <title> [-t tags] [-m text] [-e]` | create a story                                         |
 | `tt mv <id> <status>`                     | change status of a task or story                         |
 | `tt start <ids…>` / `tt done <ids…>`      | move to the second / last column                         |
+| `tt rename <id> <title>`                  | change the title and rename the file (story: its folder) |
 | `tt assign <id> [story]`                  | move a task into a story, or out of any story            |
 | `tt ls [-s statuses] [--story id\|none] [-t tags] [-q text] [-o]` | list tasks grouped by story (`-o` hides done) |
 | `tt archive <ids…>` / `tt archive --done` | move stories / loose tasks to `archive/`; `--done` = all finished |

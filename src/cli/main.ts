@@ -17,6 +17,7 @@ import {
   initTracker,
   loadWorkspace,
   normalizeTags,
+  renameItem,
   setStatus,
   unarchiveItem,
   type TaskFilter,
@@ -153,6 +154,17 @@ for (const [command, status, description] of [
       }
     });
 }
+
+program
+  .command("rename")
+  .description("change the title of a task or story and rename its file or folder")
+  .argument("<id>", "task or story id", parseId)
+  .argument("<title...>", "new title")
+  .action(async (id: number, titleWords: string[]) => {
+    const workspace = await openWorkspace();
+    const item = await renameItem(workspace, id, titleWords.join(" "));
+    console.log(`Renamed ${describeItem(item)}`);
+  });
 
 program
   .command("assign")

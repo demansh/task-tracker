@@ -195,6 +195,28 @@ async function relocateTask(task: Task, targetDirectory: string, isArchived: boo
   task.isArchived = isArchived;
 }
 
+export async function renameItem(workspace: Workspace, id: number, title: string): Promise<Item> {
+  const item = findItem(workspace, id);
+  const normalized = normalizeTitle(title);
+  const baseName = itemBaseName(item.id, normalized);
+  if (item.kind === "story") {
+    const targetDirectory = join(dirname(item.directory), baseName);
+    if (targetDirectory !== item.directory) {
+      await relocateStory(workspace, item, targetDirectory, item.isArchived);
+    }
+  } else {
+    const targetPath = join(dirname(item.path), `${baseName}.md`);
+    if (targetPath !== item.path) {
+      await moveEntry(item.path, targetPath);
+      item.path = targetPath;
+    }
+  }
+  item.document.data.title = normalized;
+  item.title = normalized;
+  await writeFile(item.path, serializeMarkdown(item.document), "utf8");
+  return item;
+}
+
 export async function archiveItem(workspace: Workspace, id: number): Promise<Item> {
   const item = findItem(workspace, id);
   if (item.isArchived) {
