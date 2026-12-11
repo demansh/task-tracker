@@ -24,6 +24,7 @@ front-matter, user stories are folders with a `readme.md`. Everything stays in p
 - Live updates: edits to the files (in VS Code, `tt` CLI, git) refresh the board and tree.
 
 The tracker is found automatically (`**/.tracker.yml`); set `tt.trackerPath` to pick one explicitly.
+*Initialize Tracker* uses `tt.trackerPath` if set, otherwise asks for a folder (e.g. `tasks` or `docs/tasks`).
 
 ## Install
 

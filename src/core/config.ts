@@ -6,6 +6,8 @@ import type { TrackerConfig } from "./model.ts";
 
 export const CONFIG_FILE = ".tracker.yml";
 export const DEFAULT_TRACKER_DIR = "tasks";
+export const TRACKER_DIR_CANDIDATES = [DEFAULT_TRACKER_DIR, join("docs", "tasks")];
+export const TRACKER_DIR_ENV = "TT_DIR";
 export const DEFAULT_COLUMNS = ["todo", "doing", "done"];
 
 async function exists(path: string): Promise<boolean> {
@@ -17,15 +19,25 @@ async function exists(path: string): Promise<boolean> {
   }
 }
 
-export async function findTrackerRoot(startDirectory: string): Promise<string> {
+async function findExplicitTrackerRoot(startDirectory: string, explicitDirectory: string): Promise<string> {
+  const root = resolve(startDirectory, explicitDirectory);
+  if (await exists(join(root, CONFIG_FILE))) {
+    return root;
+  }
+  throw new TrackerError(`no ${CONFIG_FILE} in ${root} (from ${TRACKER_DIR_ENV}); run "tt init"`);
+}
+
+export async function findTrackerRoot(startDirectory: string, explicitDirectory?: string): Promise<string> {
+  const trimmedExplicitDirectory = explicitDirectory?.trim();
+  if (trimmedExplicitDirectory) {
+    return findExplicitTrackerRoot(startDirectory, trimmedExplicitDirectory);
+  }
   let current = resolve(startDirectory);
   while (true) {
-    if (await exists(join(current, CONFIG_FILE))) {
-      return current;
-    }
-    const nested = join(current, DEFAULT_TRACKER_DIR);
-    if (await exists(join(nested, CONFIG_FILE))) {
-      return nested;
+    for (const candidate of [current, ...TRACKER_DIR_CANDIDATES.map((directory) => join(current, directory))]) {
+      if (await exists(join(candidate, CONFIG_FILE))) {
+        return candidate;
+      }
     }
     const parent = dirname(current);
     if (parent === current) {

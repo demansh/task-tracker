@@ -48,6 +48,33 @@ describe("initTracker / findTrackerRoot", () => {
     expect(await findTrackerRoot(join(root, "nested"))).toBe(root);
   });
 
+  it("finds tracker in docs/tasks from project root", async () => {
+    // GIVEN
+    const project = await mkdtemp(join(tmpdir(), "tt-docs-"));
+    const docsRoot = await initTracker(join(project, "docs", "tasks"));
+    await mkdir(join(project, "src"), { recursive: true });
+
+    // WHEN / THEN
+    expect(await findTrackerRoot(project)).toBe(docsRoot);
+    expect(await findTrackerRoot(join(project, "src"))).toBe(docsRoot);
+    await rm(project, { recursive: true });
+  });
+
+  it("uses explicit directory instead of searching", async () => {
+    // GIVEN
+    const customRoot = await initTracker(join(sandbox, "planning", "board"));
+
+    // WHEN / THEN
+    expect(await findTrackerRoot(sandbox, "planning/board")).toBe(customRoot);
+    expect(await findTrackerRoot(join(root, "nested"), customRoot)).toBe(customRoot);
+    expect(await findTrackerRoot(sandbox, "  ")).toBe(root);
+  });
+
+  it("fails when explicit directory has no tracker", async () => {
+    // WHEN / THEN
+    await expect(findTrackerRoot(sandbox, "missing")).rejects.toThrow(/TT_DIR/);
+  });
+
   it("refuses to initialize twice", async () => {
     // WHEN / THEN
     await expect(initTracker(root)).rejects.toThrow(TrackerError);

@@ -82,7 +82,7 @@ Inside the project where you want to track work:
 
 ```sh
 cd ~/projects/my-app
-tt init                                  # creates tasks/.tracker.yml
+tt init                                  # creates tasks/.tracker.yml (or: tt init docs/tasks)
 tt story Login via OAuth -t auth         # story #1  → tasks/001-login-via-oauth/readme.md
 tt new Login form --story 1 -t ui        # task #2   → inside story #1
 tt new Fix footer padding                # task #3   → tasks/003-fix-footer-padding.md
@@ -176,8 +176,10 @@ Run `tt --help` or `tt <command> --help` for details.
 | `tt check`                                | validate files; exits with code 1 on problems            |
 
 - Ids can be written as `3` or `#3`. Tags can be repeated (`-t ui -t auth`) or comma-separated (`-t ui,auth`).
-- `tt` looks for `.tracker.yml` (or `tasks/.tracker.yml`) from the current directory upwards,
-  so it works from any subfolder of your project. Use `-C <dir>` to point elsewhere.
+- `tt` looks for `.tracker.yml` (or `tasks/.tracker.yml`, `docs/tasks/.tracker.yml`) from the current directory
+  upwards, so it works from any subfolder of your project. Use `-C <dir>` to start the search elsewhere.
+- Set `TT_DIR` to use a tracker folder with any other name (`export TT_DIR=planning/board`): `tt` skips the search
+  and uses that folder (relative to the current directory or `-C`). `tt init` without an argument also creates it there.
 - Editor for `tt open` / `-e`: `$TT_EDITOR`, then `$VISUAL`, `$EDITOR`, then `code`.
 
 ## Archive
@@ -224,6 +226,7 @@ Finished work goes to `tasks/archive/`, so boards, lists and the file explorer s
   Each archive action shows a notification with *Undo*.
 - **Status bar** shows open tasks and file problems.
 - Setting `tt.trackerPath` selects the tracker folder when a workspace has several (default: auto-detect).
+  *Initialize Tracker* creates the tracker there, or asks for a folder (default `tasks`) when the setting is empty.
 
 Details: [vscode/README.md](vscode/README.md).
 

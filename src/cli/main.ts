@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { Command, InvalidArgumentError } from "commander";
 import {
   DEFAULT_TRACKER_DIR,
+  TRACKER_DIR_ENV,
   TrackerError,
   activeStories,
   archiveDone,
@@ -55,7 +56,7 @@ const program = new Command()
 
 async function openWorkspace(options: { warnOnIssues?: boolean } = {}): Promise<Workspace> {
   const { dir } = program.opts<GlobalOptions>();
-  const workspace = await loadWorkspace(await findTrackerRoot(dir));
+  const workspace = await loadWorkspace(await findTrackerRoot(dir, process.env[TRACKER_DIR_ENV]));
   if ((options.warnOnIssues ?? true) && workspace.issues.length > 0) {
     console.error(renderIssueHint(workspace.issues.length));
   }
@@ -64,11 +65,12 @@ async function openWorkspace(options: { warnOnIssues?: boolean } = {}): Promise<
 
 program
   .command("init")
-  .description(`create a tracker (default: ./${DEFAULT_TRACKER_DIR})`)
-  .argument("[directory]", "tracker directory", DEFAULT_TRACKER_DIR)
-  .action(async (directory: string) => {
+  .description(`create a tracker (default: $${TRACKER_DIR_ENV} or ./${DEFAULT_TRACKER_DIR})`)
+  .argument("[directory]", "tracker directory")
+  .action(async (directory: string | undefined) => {
     const { dir } = program.opts<GlobalOptions>();
-    const root = await initTracker(resolve(dir, directory));
+    const trackerDirectory = directory ?? (process.env[TRACKER_DIR_ENV]?.trim() || DEFAULT_TRACKER_DIR);
+    const root = await initTracker(resolve(dir, trackerDirectory));
     console.log(`Initialized tracker in ${root}`);
   });
 

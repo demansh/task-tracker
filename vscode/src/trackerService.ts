@@ -1,5 +1,5 @@
 import { stat } from "node:fs/promises";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, isAbsolute, resolve } from "node:path";
 import * as vscode from "vscode";
 import { CONFIG_FILE, DEFAULT_TRACKER_DIR, initTracker, loadWorkspace, type Workspace } from "../../src/core/index.ts";
 
@@ -7,6 +7,13 @@ const RELOAD_DEBOUNCE_MS = 150;
 const HAS_TRACKER_CONTEXT = "tt.hasTracker";
 
 export const errorMessage = (error: unknown): string => (error instanceof Error ? error.message : String(error));
+
+function resolveTrackerPath(base: string, path: string): string {
+  const absolutePath = isAbsolute(path) ? path : resolve(base, path);
+  return basename(absolutePath) === CONFIG_FILE ? dirname(absolutePath) : absolutePath;
+}
+
+const configuredTrackerPath = (): string => vscode.workspace.getConfiguration("tt").get<string>("trackerPath", "").trim();
 
 async function isDirectory(path: string): Promise<boolean> {
   try {
@@ -96,8 +103,12 @@ export class TrackerService implements vscode.Disposable {
     if (!folder) {
       return;
     }
+    const trackerPath = configuredTrackerPath() || (await this.askTrackerDirectory());
+    if (!trackerPath) {
+      return;
+    }
     try {
-      const root = await initTracker(join(folder.uri.fsPath, DEFAULT_TRACKER_DIR));
+      const root = await initTracker(resolveTrackerPath(folder.uri.fsPath, trackerPath));
       void vscode.window.showInformationMessage(`tt: tracker initialized in ${root}`);
     } catch (error) {
       void vscode.window.showErrorMessage(`tt: ${errorMessage(error)}`);
@@ -113,6 +124,15 @@ export class TrackerService implements vscode.Disposable {
     for (const disposable of this.disposables) {
       disposable.dispose();
     }
+  }
+
+  private async askTrackerDirectory(): Promise<string | undefined> {
+    const answer = await vscode.window.showInputBox({
+      prompt: "Tracker folder, relative to the workspace folder",
+      value: DEFAULT_TRACKER_DIR,
+      validateInput: (value) => (value.trim() === "" ? "Folder must not be empty" : null),
+    });
+    return answer?.trim() || undefined;
   }
 
   private publish(workspace: Workspace | null): void {
@@ -147,11 +167,9 @@ export class TrackerService implements vscode.Disposable {
 
   private async findRoot(): Promise<string | null> {
     const folders = vscode.workspace.workspaceFolders ?? [];
-    const configured = vscode.workspace.getConfiguration("tt").get<string>("trackerPath", "").trim();
+    const configured = configuredTrackerPath();
     if (configured) {
-      const base = folders[0]?.uri.fsPath ?? process.cwd();
-      const path = isAbsolute(configured) ? configured : resolve(base, configured);
-      return basename(path) === CONFIG_FILE ? dirname(path) : path;
+      return resolveTrackerPath(folders[0]?.uri.fsPath ?? process.cwd(), configured);
     }
     const candidates = await vscode.workspace.findFiles(`**/${CONFIG_FILE}`, "**/node_modules/**", 20);
     const roots = candidates
